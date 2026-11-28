@@ -1,0 +1,118 @@
+
+#!/bin/bash
+set -euxo pipefail
+
+# ==========================================
+# 1. Update and upgrade Ubuntu
+# ==========================================
+
+apt-get update -y
+DEBIAN_FRONTEND=noninteractive apt-get upgrade -y
+
+# ==========================================
+# 2. Install required packages
+# ==========================================
+
+apt-get install -y \
+    git \
+    mysql-client \
+    curl \
+    openssl \
+    ca-certificates
+
+# ==========================================
+# 3. Install Node.js 22
+# ==========================================
+
+curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+
+apt-get install -y nodejs
+
+# ==========================================
+# 4. Install PM2 globally
+# ==========================================
+
+npm install -g pm2
+
+# ==========================================
+# 5. Clone Book Review application
+# ==========================================
+
+APP_DIR="/home/ubuntu/book-review-app"
+
+if [ ! -d "$APP_DIR/.git" ]; then
+    git clone https://github.com/ukpabi-Joy/book-review-app.git "$APP_DIR"
+fi
+
+chown -R ubuntu:ubuntu "$APP_DIR"
+
+# ==========================================
+# 6. Install backend dependencies
+# ==========================================
+
+cd "$APP_DIR/backend"
+
+sudo -u ubuntu npm install
+
+# ==========================================
+# 7. Generate JWT secret
+# ==========================================
+
+JWT_SECRET=$(openssl rand -hex 32)
+
+# ==========================================
+# 8. Configure backend environment
+# ==========================================
+
+cat > "$APP_DIR/backend/.env" <<EOF
+# Application
+PORT=3001
+
+# Database - AWS RDS MySQL
+DB_HOST=${db_host}
+DB_PORT=3306
+DB_NAME=${db_name}
+DB_USER=${db_master_username}
+DB_PASS=$(printf '%s' '${master_user_password}' | base64 -d)
+DB_DIALECT=mysql
+
+# JWT Authentication
+JWT_SECRET=$JWT_SECRET
+
+# CORS
+ALLOWED_ORIGINS=${public_lb_dns_name}
+EOF
+
+# Secure environment file
+chown ubuntu:ubuntu "$APP_DIR/backend/.env"
+chmod 600 "$APP_DIR/backend/.env"
+
+# ==========================================
+# 9. Start backend using PM2
+# ==========================================
+
+cd "$APP_DIR/backend"
+
+sudo -u ubuntu -H pm2 start src/server.js --name backend
+
+# Save PM2 process list
+sudo -u ubuntu -H pm2 save
+
+# ==========================================
+# 10. Configure PM2 startup on reboot
+# ==========================================
+
+pm2 startup systemd -u ubuntu --hp /home/ubuntu
+
+# Ensure PM2 service is enabled
+systemctl enable pm2-ubuntu
+
+# ==========================================
+# 11. Verify deployment
+# ==========================================
+
+systemctl is-enabled pm2-ubuntu
+
+echo "=========================================="
+echo "Book Review Backend Deployment Completed"
+echo "=========================================="

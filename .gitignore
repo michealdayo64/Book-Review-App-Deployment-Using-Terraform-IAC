@@ -1,0 +1,12 @@
+terraform/.terraform.lock.hcl
+terraform/terraform.tfstate
+terraform/terraform.tfstate.backup
+terraform/terraform.tfvars
+terraform/.terraform
+
+book-review-app/frontend/.env.local
+book-review-app/frontend/.env
+book-review-app/frontend/node_modules/
+book-review-app/backend/.env.local
+book-review-app/backend/.env
+book-review-app/backend/node_modules/

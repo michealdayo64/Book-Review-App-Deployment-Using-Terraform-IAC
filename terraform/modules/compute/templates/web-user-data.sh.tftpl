@@ -1,0 +1,173 @@
+
+#!/bin/bash
+set -euo pipefail
+
+# ==========================================
+# 1. Update and upgrade Ubuntu
+# ==========================================
+
+apt-get update -y
+DEBIAN_FRONTEND=noninteractive apt-get upgrade -y
+
+# ==========================================
+# 2. Install required packages
+# ==========================================
+
+apt-get install -y \
+    git \
+    nginx \
+    curl \
+    ca-certificates
+
+# ==========================================
+# 3. Install Node.js 22
+# ==========================================
+
+curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+
+apt-get install -y nodejs
+
+# ==========================================
+# 4. Enable and start Nginx
+# ==========================================
+
+systemctl enable nginx
+systemctl start nginx
+
+# ==========================================
+# 5. Clone Book Review application
+# ==========================================
+
+APP_DIR="/home/ubuntu/book-review-app"
+
+if [ ! -d "$APP_DIR/.git" ]; then
+    git clone https://github.com/ukpabi-Joy/book-review-app.git "$APP_DIR"
+fi
+
+chown -R ubuntu:ubuntu "$APP_DIR"
+
+# ==========================================
+# 6. Configure Next.js environment
+# ==========================================
+
+cd "$APP_DIR/frontend"
+
+cat > "$APP_DIR/frontend/.env" <<EOF
+NEXT_PUBLIC_API_URL=/api
+EOF
+
+chown ubuntu:ubuntu "$APP_DIR/frontend/.env"
+# ==========================================
+# 7. Install frontend dependencies
+# ==========================================
+
+sudo -u ubuntu npm install
+
+# ==========================================
+# 8. Build Next.js application
+# ==========================================
+
+sudo -u ubuntu npm run build
+
+# ==========================================
+# 9. Configure Nginx reverse proxy
+# ==========================================
+
+cat > /etc/nginx/sites-available/book-review <<EOF
+server {
+    listen 80;
+    server_name _;
+
+    # ======================================
+    # API requests to Internal ALB
+    # ======================================
+
+    location /api/ {
+        proxy_pass http://${internal_lb_dns_name};
+
+        proxy_http_version 1.1;
+
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+    }
+
+    # ======================================
+    # Frontend requests to Next.js
+    # ======================================
+
+    location / {
+        proxy_pass http://localhost:3000;
+
+        proxy_http_version 1.1;
+
+        proxy_set_header Upgrade \$http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host \$host;
+
+        proxy_cache_bypass \$http_upgrade;
+
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+    }
+}
+EOF
+
+# ==========================================
+# 10. Enable Nginx site
+# ==========================================
+
+ln -sfn /etc/nginx/sites-available/book-review \
+    /etc/nginx/sites-enabled/book-review
+
+rm -f /etc/nginx/sites-enabled/default
+
+# Validate Nginx configuration
+nginx -t
+
+# ==========================================
+# 11. Install PM2
+# ==========================================
+
+npm install -g pm2
+
+# ==========================================
+# 12. Start Next.js with PM2
+# ==========================================
+
+cd "$APP_DIR/frontend"
+
+sudo -u ubuntu -H pm2 start npm \
+    --name frontend \
+    -- start
+
+sudo -u ubuntu -H pm2 save
+
+# ==========================================
+# 13. Configure PM2 startup
+# ==========================================
+
+pm2 startup systemd -u ubuntu --hp /home/ubuntu
+
+systemctl enable pm2-ubuntu
+
+# ==========================================
+# 14. Restart Nginx
+# ==========================================
+
+systemctl restart nginx
+
+# ==========================================
+# 15. Verify services
+# ==========================================
+
+systemctl is-active nginx
+systemctl is-enabled nginx
+
+systemctl is-enabled pm2-ubuntu
+
+echo "=========================================="
+echo "Book Review Frontend Deployment Completed"
+echo "=========================================="
