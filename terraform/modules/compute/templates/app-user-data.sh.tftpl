@@ -83,6 +83,8 @@ JWT_SECRET=$JWT_SECRET
 ALLOWED_ORIGINS=${public_lb_dns_name}
 EOF
 
+ 
+
 # Secure environment file
 chown ubuntu:ubuntu "$APP_DIR/backend/.env"
 chmod 600 "$APP_DIR/backend/.env"
@@ -116,3 +118,5 @@ systemctl is-enabled pm2-ubuntu
 echo "=========================================="
 echo "Book Review Backend Deployment Completed"
 echo "=========================================="
+
+

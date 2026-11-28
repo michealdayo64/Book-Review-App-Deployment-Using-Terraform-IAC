@@ -37,11 +37,11 @@ resource "aws_db_instance" "primary" {
   multi_az               = true
 
   backup_retention_period    = 7
-  copy_tags_to_snapshot      = true
-  auto_minor_version_upgrade = true
-  deletion_protection        = true
-  skip_final_snapshot        = false
-  final_snapshot_identifier  = "${local.name_prefix}-mysql-final"
+  copy_tags_to_snapshot      = false
+  auto_minor_version_upgrade = false
+  deletion_protection        = false
+  skip_final_snapshot        = true
+  
 
   tags = merge(local.common_tags, {
     Name = "${local.name_prefix}-mysql"
