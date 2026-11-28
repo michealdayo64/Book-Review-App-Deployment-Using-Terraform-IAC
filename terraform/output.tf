@@ -113,6 +113,11 @@ output "db_host" {
   value       = module.database.db_host
 }
 
+output "db_name" {
+  description = "Name of the application database."
+  value       = module.database.db_name
+}
+
 output "db_username" {
   description = "Master username for the MySQL primary."
   value       = module.database.db_username
@@ -123,10 +128,15 @@ output "db_endpoint" {
   value       = module.database.db_endpoint
 }
 
-output "db_master_user_secret_arn" {
+/**output "db_master_user_secret_arn" {
   description = "ARN of the AWS-managed master user secret; sensitive metadata."
   value       = module.database.db_master_user_secret_arn
   sensitive   = true
+}**/
+
+output "db_master_username" {
+  description = "Master username for the MySQL primary."
+  value       = module.database.db_master_username
 }
 
 output "web_asg_name" {

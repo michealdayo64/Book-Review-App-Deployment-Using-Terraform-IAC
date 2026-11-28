@@ -8,6 +8,11 @@ output "db_host" {
   value       = aws_db_instance.primary.address
 }
 
+output "db_name" {
+  description = "Name of the application database."
+  value       = aws_db_instance.primary.db_name
+}
+
 output "db_username" {
   description = "Master username for the MySQL primary."
   value       = aws_db_instance.primary.username

@@ -72,7 +72,7 @@ PORT=3001
 DB_HOST=${db_host}
 DB_PORT=3306
 DB_NAME=${db_name}
-DB_USER=${db_master_username}
+DB_USER=${db_user}
 DB_PASS=$(printf '%s' '${master_user_password}' | base64 -d)
 DB_DIALECT=mysql
 
