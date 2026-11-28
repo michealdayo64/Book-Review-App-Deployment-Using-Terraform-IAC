@@ -45,7 +45,7 @@ output "port" {
   value       = aws_db_instance.primary.port
 }
 
-output "read_replica_address" {
+/**output "read_replica_address" {
   description = "Address of the private MySQL read replica."
   value       = aws_db_instance.read_replica.address
-}
+}**/

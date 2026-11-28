@@ -103,10 +103,10 @@ output "database_port" {
   value       = module.database.port
 }
 
-output "database_read_replica_endpoint" {
+/**output "database_read_replica_endpoint" {
   description = "Address of the private MySQL read replica."
   value       = module.database.read_replica_address
-}
+}**/
 
 output "db_host" {
   description = "Hostname of the private Multi-AZ MySQL primary."

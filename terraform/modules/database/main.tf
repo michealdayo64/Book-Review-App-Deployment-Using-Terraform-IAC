@@ -49,7 +49,7 @@ resource "aws_db_instance" "primary" {
   })
 }
 
-resource "aws_db_instance" "read_replica" {
+/**resource "aws_db_instance" "read_replica" {
   identifier          = "${local.name_prefix}-mysql-read-replica"
   replicate_source_db = aws_db_instance.primary.arn
   instance_class      = var.instance_class
@@ -69,4 +69,4 @@ resource "aws_db_instance" "read_replica" {
     Name = "${local.name_prefix}-mysql-read-replica"
     Role = "read-replica"
   })
-}
+}**/
