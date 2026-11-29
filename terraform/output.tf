@@ -1,4 +1,4 @@
-output "vpc_id" {
+/**output "vpc_id" {
   description = "ID of the created VPC."
   value       = module.network.vpc_id
 }
@@ -71,7 +71,7 @@ output "app_security_group_id" {
 output "db_security_group_id" {
   description = "Security group ID for the private Database tier."
   value       = module.security.db_security_group_id
-}
+}**/
 
 output "public_lb_dns_name" {
   description = "DNS name of the internet-facing Web load balancer."

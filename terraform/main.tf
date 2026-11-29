@@ -68,10 +68,10 @@ module "database" {
   tags                 = var.tags
 }
 
-module "jwt_secret" {
+/**module "jwt_secret" {
   source = "./modules/jwt_secret"
 
-}
+}**/
 
 module "compute" {
   source = "./modules/compute"
