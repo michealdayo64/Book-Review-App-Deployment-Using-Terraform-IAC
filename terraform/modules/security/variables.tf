@@ -33,6 +33,11 @@ variable "db_subnet_cidrs" {
   type        = list(string)
 }
 
+variable "allowed_admin_ip" {
+  description = "CIDR block for the admin IP address allowed to access the bastion host."
+  type        = string
+}
+
 variable "tags" {
   description = "Additional tags applied to security groups."
   type        = map(string)

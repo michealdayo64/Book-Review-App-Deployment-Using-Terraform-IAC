@@ -13,6 +13,11 @@ variable "environment" {
   type        = string
 }
 
+variable "allowed_admin_ip" {
+  description = "CIDR block for the admin IP address allowed to access the bastion host."
+  type        = string
+}
+
 variable "vpc_cidr" {
   description = "CIDR block for the VPC."
   type        = string
@@ -41,6 +46,11 @@ variable "enable_nat_gateway" {
   description = "Create a NAT gateway for application-tier outbound connectivity."
   type        = bool
   default     = true
+}
+
+variable "ssh_public_key_path" {
+  description = "Path to the SSH public key used to create the EC2 key pair."
+  type        = string
 }
 
 variable "db_name" {

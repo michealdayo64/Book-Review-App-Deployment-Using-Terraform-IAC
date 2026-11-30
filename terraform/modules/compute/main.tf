@@ -7,7 +7,7 @@ locals {
   })
 }
 
-data "aws_ami" "amazon_linux" {
+data "aws_ami" "ubuntu" {
   most_recent = true
   owners = ["099720109477"]
 
@@ -32,7 +32,52 @@ data "aws_ami" "amazon_linux" {
   }
 }
 
-resource "aws_iam_role" "web" {
+# Create EC2 Key Pair
+resource "aws_key_pair" "deployer1" {
+  key_name   = "${var.project_name}-key"
+  public_key = file(pathexpand(var.ssh_public_key_path))
+
+  tags = {
+    Name = "${var.project_name}-key"
+  }
+}
+
+resource "aws_instance" "frontend" {
+  //count        = length(var.public_subnet_ids)
+  ami           = data.aws_ami.ubuntu.id
+  instance_type = var.compute_instance_type
+  key_name      = aws_key_pair.deployer1.key_name
+  subnet_id     = var.public_subnet_ids[0]
+  vpc_security_group_ids = [
+    var.web_security_group_id
+  ]
+
+  associate_public_ip_address = true
+
+  tags = merge(local.common_tags, {
+    Name = "${local.name_prefix}-web-instance"
+  })
+  
+}
+
+resource "aws_instance" "backend" {
+  //count        = length(var.app_subnet_ids)
+  ami           = data.aws_ami.ubuntu.id
+  instance_type = var.compute_instance_type
+  key_name      = aws_key_pair.deployer1.key_name
+  subnet_id     = var.app_subnet_ids[0]
+  vpc_security_group_ids = [
+    var.app_security_group_id
+  ]
+  associate_public_ip_address = false
+
+  tags = merge(local.common_tags, {
+    Name = "${local.name_prefix}-app-instance"
+  })
+  
+}
+
+/**resource "aws_iam_role" "web" {
   name = "${local.name_prefix}-web-ec2-role"
 
   assume_role_policy = jsonencode({
@@ -109,7 +154,7 @@ resource "aws_iam_role_policy_attachment" "app_ssm" {
   })
 }**/
 
-resource "aws_iam_instance_profile" "app" {
+/** resource "aws_iam_instance_profile" "app" {
   name = "${local.name_prefix}-app-instance-profile"
   role = aws_iam_role.app.name
 
@@ -117,9 +162,9 @@ resource "aws_iam_instance_profile" "app" {
     Name = "${local.name_prefix}-app-instance-profile"
     Tier = "application"
   })
-}
+} **/
 
-resource "aws_launch_template" "web" {
+/** resource "aws_launch_template" "web" {
   name_prefix   = "${local.name_prefix}-web-"
   image_id      = data.aws_ami.amazon_linux.id
   instance_type = var.instance_type
@@ -172,9 +217,9 @@ resource "aws_launch_template" "web" {
       Tier = "web"
     })
   }
-}
+} **/
 
-resource "aws_launch_template" "app" {
+/** resource "aws_launch_template" "app" {
   name_prefix   = "${local.name_prefix}-app-"
   image_id      = data.aws_ami.amazon_linux.id
   instance_type = var.instance_type
@@ -232,9 +277,9 @@ resource "aws_launch_template" "app" {
       Tier = "application"
     })
   }
-}
+} **/
 
-resource "aws_autoscaling_group" "web" {
+/** resource "aws_autoscaling_group" "web" {
   name                      = "${local.name_prefix}-web-asg"
   min_size                  = 2
   desired_capacity          = 2
@@ -272,9 +317,9 @@ resource "aws_autoscaling_group" "web" {
     value               = "web"
     propagate_at_launch = true
   }
-}
+}** /
 
-resource "aws_autoscaling_group" "app" {
+/** resource "aws_autoscaling_group" "app" {
   name                      = "${local.name_prefix}-app-asg"
   min_size                  = 2
   desired_capacity          = 2
@@ -319,4 +364,4 @@ resource "aws_autoscaling_group" "app" {
       error_message = "The private Application tier requires a NAT gateway for HTTPS bootstrap and Secrets Manager access."
     }
   }
-}
+} **/

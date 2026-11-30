@@ -13,10 +13,10 @@ output "db_name" {
   value       = aws_db_instance.primary.db_name
 }
 
-output "db_username" {
+/** output "db_username" {
   description = "Master username for the MySQL primary."
   value       = aws_db_instance.primary.username
-}
+} **/
 
 output "db_endpoint" {
   description = "Hostname and port of the private Multi-AZ MySQL primary."

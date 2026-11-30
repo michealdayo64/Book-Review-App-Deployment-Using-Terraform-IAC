@@ -9,11 +9,6 @@ variable "environment" {
 }
 
 
-variable "instance_type" {
-  description = "EC2 instance type used by the Web and Application Auto Scaling Groups."
-  type        = string
-}
-
 /**variable "repository_url" {
   description = "HTTPS URL of the application repository."
   type        = string
@@ -34,6 +29,11 @@ variable "app_subnet_ids" {
   type        = list(string)
 }
 
+variable "ssh_public_key_path" {
+  description = "Path to the SSH public key used to create the EC2 key pair."
+  type        = string
+}
+
 variable "nat_gateway_ids" {
   description = "NAT gateway IDs required for private Application tier bootstrap."
   type        = list(string)
@@ -49,7 +49,7 @@ variable "app_security_group_id" {
   type        = string
 }
 
-variable "web_target_group_arn" {
+/** variable "web_target_group_arn" {
   description = "Public ALB target group ARN for Web instances."
   type        = string
 }
@@ -66,6 +66,11 @@ variable "internal_lb_dns_name" {
 
 variable "public_lb_dns_name" {
   description = "Public ALB DNS name allowed by the backend CORS configuration."
+  type        = string
+} **/
+
+variable "compute_instance_type" {
+  description = "EC2 instance type used by both Web and Application Auto Scaling Groups."
   type        = string
 }
 

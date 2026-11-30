@@ -73,7 +73,7 @@ output "db_security_group_id" {
   value       = module.security.db_security_group_id
 }**/
 
-output "public_lb_dns_name" {
+/** output "public_lb_dns_name" {
   description = "DNS name of the internet-facing Web load balancer."
   value       = module.load_balancing.public_lb_dns_name
 }
@@ -91,7 +91,7 @@ output "internal_lb_dns_name" {
 output "app_target_group_arn" {
   description = "ARN of the backend target group on port 3001."
   value       = module.load_balancing.app_target_group_arn
-}
+} **/ 
 
 output "database_endpoint" {
   description = "Address of the private Multi-AZ MySQL primary."
@@ -118,10 +118,10 @@ output "db_name" {
   value       = module.database.db_name
 }
 
-output "db_username" {
+/** output "db_username" {
   description = "Master username for the MySQL primary."
   value       = module.database.db_username
-}
+} **/
 
 output "db_endpoint" {
   description = "Hostname and port of the private Multi-AZ MySQL primary."
@@ -139,7 +139,7 @@ output "db_master_username" {
   value       = module.database.db_master_username
 }
 
-output "web_asg_name" {
+/** output "web_asg_name" {
   description = "Name of the Web tier Auto Scaling Group."
   value       = module.compute.web_asg_name
 }
@@ -147,4 +147,4 @@ output "web_asg_name" {
 output "app_asg_name" {
   description = "Name of the private Application tier Auto Scaling Group."
   value       = module.compute.app_asg_name
-}
+} **/
